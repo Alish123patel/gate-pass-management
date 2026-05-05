@@ -1,0 +1,443 @@
+Backend Requirement Document (BRD)
+
+## College Management System – Gate Pass (Tabular Verification System)
+
+---
+
+## 📌 Objective
+
+Develop a **scalable, secure backend system** to support:
+
+* Dataset-based student authentication
+* Gate pass request & approval workflow
+* Real-time tabular verification for gatekeeper
+* Role-based access control
+
+---
+
+## 🧠 Backend Architecture Overview
+
+```id="arch-flow"
+[ Client (Frontend) ]
+        ↓
+[ REST API Layer ]
+        ↓
+[ Business Logic Layer ]
+        ↓
+[ Database Layer ]
+```
+
+---
+
+## 🧩 Core Modules
+
+---
+
+### 1. 🔐 Authentication & Authorization Module
+
+#### Responsibilities:
+
+* User signup (validated via dataset)
+* Login with JWT authentication
+* Role-based access control (RBAC)
+
+#### Roles:
+
+* student
+* mentor
+* hod
+* gatekeeper
+* admin
+
+---
+
+### 2. 📘 Student Verification Module
+
+#### Purpose:
+
+Ensure only valid students can register.
+
+#### Logic:
+
+* Match `enrollment_no` and `email` with `student_master` table
+* Reject invalid entries
+
+---
+
+### 3. 📝 Gate Pass Management Module
+
+#### Responsibilities:
+
+* Create gate pass request
+* Track status
+* Store request details
+
+---
+
+### 4. ✅ Approval Workflow Module
+
+#### Responsibilities:
+
+* Route request to mentor/HOD
+* Handle:
+
+  * Approve
+  * Reject
+  * Ask for justification
+
+---
+
+### 5. 📊 Gatekeeper Verification Module (Tabular System)
+
+#### Responsibilities:
+
+* Fetch all gate pass records
+* Filter by:
+
+  * status = approved
+  * date/time validity
+* Provide real-time data
+
+---
+
+### 6. 💬 Justification Module (Optional)
+
+* Store mentor/student communication
+* Allow re-evaluation of requests
+
+---
+
+---
+
+# 🗂️ Database Design
+
+---
+
+## 📘 `student_master` (Preloaded Dataset)
+
+| Field         | Type        | Description       |
+| ------------- | ----------- | ----------------- |
+| enrollment_no | string (PK) | Unique student ID |
+| name          | string      | Student name      |
+| email         | string      | Verified email    |
+| department_id | string      | Dept reference    |
+| mentor_id     | string      | Assigned mentor   |
+
+---
+
+---
+
+## 👤 `users`
+
+| Field         | Type      |
+| ------------- | --------- |
+| id            | UUID (PK) |
+| enrollment_no | FK        |
+| password      | hashed    |
+| role          | enum      |
+| created_at    | timestamp |
+
+---
+
+---
+
+## 🏫 `departments`
+
+| Field  | Type   |
+| ------ | ------ |
+| id     | PK     |
+| name   | string |
+| hod_id | FK     |
+
+---
+
+---
+
+## 📄 `gate_pass`
+
+| Field         | Type      |
+| ------------- | --------- |
+| id            | UUID (PK) |
+| student_id    | FK        |
+| department_id | FK        |
+| reason        | text      |
+| status        | enum      |
+| approver_id   | FK        |
+| created_at    | timestamp |
+| valid_until   | timestamp |
+| exit_marked   | boolean   |
+
+---
+
+---
+
+## 💬 `justifications` (Optional)
+
+| Field       | Type      |
+| ----------- | --------- |
+| id          | PK        |
+| gatepass_id | FK        |
+| message     | text      |
+| sender_role | enum      |
+| created_at  | timestamp |
+
+---
+
+---
+
+# 🔄 System Workflows
+
+---
+
+## 🔐 Signup Flow
+
+```id="signup-flow"
+Input: enrollment_no + email + password
+        ↓
+Check in student_master
+        ↓
+Valid → Create user
+Invalid → Reject request
+```
+
+---
+
+---
+
+## 📝 Gate Pass Request Flow
+
+```id="request-flow"
+Student submits request
+        ↓
+Fetch department & mentor
+        ↓
+Assign approver
+        ↓
+Create record (status = pending)
+```
+
+---
+
+---
+
+## ✅ Approval Flow
+
+```id="approval-flow"
+Mentor/HOD receives request
+        ↓
+Action:
+  Approve → status = approved
+  Reject → status = rejected
+  Ask Justification → status = justification_required
+```
+
+---
+
+---
+
+## 🔁 Justification Flow
+
+```id="justify-flow"
+Student submits response
+        ↓
+Mentor reviews again
+        ↓
+Approve / Reject
+```
+
+---
+
+---
+
+## 📊 Gatekeeper Table Flow
+
+```id="gatekeeper-flow"
+Gatekeeper requests data
+        ↓
+Backend filters:
+  status = approved
+  valid_until > current_time
+        ↓
+Return list of valid passes
+```
+
+---
+
+---
+
+# 🔌 API Design
+
+---
+
+## 🔐 Authentication APIs
+
+* POST `/auth/signup`
+* POST `/auth/login`
+
+---
+
+## 👤 User APIs
+
+* GET `/user/profile`
+
+---
+
+## 📄 Gate Pass APIs
+
+* POST `/gatepass/request`
+* GET `/gatepass/my` (student)
+* GET `/gatepass/all` (gatekeeper)
+* PUT `/gatepass/approve`
+* PUT `/gatepass/reject`
+* PUT `/gatepass/justify`
+
+---
+
+---
+
+## 📊 Gatekeeper API
+
+* GET `/gatepass/active`
+
+### Response:
+
+```json id="resp-demo"
+[
+  {
+    "name": "Alish Patel",
+    "enrollment": "22IT101",
+    "branch": "IT",
+    "semester": 6,
+    "status": "approved",
+    "valid_until": "2026-04-22T15:00:00"
+  }
+]
+```
+
+---
+
+---
+
+# 🔐 Security Requirements
+
+* Password hashing (bcrypt)
+* JWT authentication
+* Role-based authorization
+* Input validation & sanitization
+* Rate limiting (optional)
+
+---
+
+---
+
+# ⚙️ Tech Stack (Backend)
+
+* Language: Python / Node.js
+* Framework: FastAPI / Express.js
+* Database: PostgreSQL / MongoDB
+* ORM: SQLAlchemy / Prisma / Mongoose
+
+---
+
+---
+
+# 🧪 Testing Strategy
+
+* Unit testing (business logic)
+* API testing (Postman)
+* Integration testing
+* Load testing (optional)
+
+---
+
+---
+
+# 🚀 Performance Requirements
+
+* API response time < 2 sec
+* Efficient query for table data
+* Pagination for large datasets
+
+---
+
+---
+
+# 🔄 Real-Time Strategy
+
+Options:
+
+* Polling (every 5–10 sec)
+* WebSockets (advanced)
+
+---
+
+---
+
+# 📦 Deployment Architecture
+
+```id="deploy-flow"
+Backend → Render / Railway  
+Database → Supabase / Neon  
+```
+
+---
+
+---
+
+# 📌 Logging & Monitoring
+
+* Request logs
+* Error tracking
+* Activity logs (who approved/rejected)
+
+---
+
+---
+
+# 📈 Future Enhancements
+
+* AI-based anomaly detection
+* Auto-approval rules
+* Analytics dashboard
+* Notification system
+
+---
+
+---
+
+# 🧭 Development Workflow
+
+1. Database setup
+2. Auth system
+3. Gate pass APIs
+4. Approval logic
+5. Gatekeeper APIs
+6. Testing
+7. Deployment
+
+---
+
+---
+
+# 💡 Key Highlights
+
+* Dataset-based validation
+* Role-based system
+* Efficient tabular verification
+* Scalable backend design
+
+---
+
+## 📌 Conclusion
+
+This backend system ensures:
+
+* Secure student authentication
+* Smooth approval workflow
+* Fast, real-time gate verification
+
+👉 Designed to mimic a **real production-level system**
+
+---
+
+**End of Document**

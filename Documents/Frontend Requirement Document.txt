@@ -1,0 +1,415 @@
+# 🎨 Frontend Requirement Document (FRD)
+
+## College Management System – Gate Pass (Tabular Verification System)
+
+---
+
+## 📌 Objective
+
+Design a **student-friendly, efficient frontend** for a College Management System where:
+
+* Students request and track gate passes easily
+* Mentors/HOD approve requests quickly
+* Gatekeeper verifies **multiple students at once using a tabular view (not QR-based)**
+
+👉 Focus: **Speed + Clarity + Bulk Verification**
+
+---
+
+## 🧠 Design Principles
+
+* 📱 Mobile-first (for students) + Desktop-friendly (for gatekeeper)
+* ⚡ Fast actions (2–3 clicks max)
+* 📊 Data visibility over fancy UI (for gatekeeper)
+* 🎯 Clear status indicators (color-based)
+* 🔄 Real-time updates
+
+---
+
+## 👥 User Roles (Frontend Scope)
+
+1. Student
+2. Mentor / HOD
+3. Gatekeeper
+
+---
+
+# 👨‍🎓 STUDENT INTERFACE
+
+---
+
+## 🔐 1. Authentication Screens
+
+### Login
+
+**Fields:**
+
+* Enrollment Number
+* Email
+* Password
+
+**UX Requirements:**
+
+* Inline validation
+* Error states:
+
+  * Invalid dataset match
+  * Wrong credentials
+
+---
+
+### Signup
+
+**Fields:**
+
+* Enrollment Number
+* Email
+* Password
+
+**Behavior:**
+
+* Validate against dataset before allowing registration
+
+---
+
+---
+
+## 🏠 2. Student Dashboard
+
+### Layout:
+
+### 👋 Header
+
+* Greeting: “Hey, [Name] 👋”
+* Current request status badge:
+
+  * 🟡 Pending
+  * 🟢 Approved
+  * 🔴 Rejected
+
+---
+
+### 🎯 Primary Action
+
+```
+[ Request Gate Pass 🚀 ]
+```
+
+---
+
+### 📜 Recent Requests (Card View)
+
+Each card:
+
+* Reason
+* Date
+* Status (color-coded)
+
+---
+
+---
+
+## 📝 3. Gate Pass Request
+
+### Form Fields:
+
+* Reason (dropdown + optional text)
+* Date & Time
+* Emergency toggle
+
+---
+
+### CTA:
+
+```
+[ Submit Request ]
+```
+
+---
+
+### UX:
+
+* Show loader after submission
+* Redirect to status screen
+
+---
+
+---
+
+## ⏳ 4. Status Screen
+
+* “Waiting for approval…” (if pending)
+* Approval/Rejection message
+* Option to re-request
+
+---
+
+---
+
+# 👨‍🏫 MENTOR / HOD INTERFACE
+
+---
+
+## 🏠 Approval Dashboard
+
+### Layout: Card-Based Requests
+
+Each card includes:
+
+* Student Name
+* Department
+* Reason
+* Time
+
+---
+
+### Actions:
+
+```
+[ Approve ]   [ Reject ]   [ Ask Justification ]
+```
+
+---
+
+### UX Enhancements:
+
+* Quick action buttons
+* Optional swipe gestures
+
+---
+
+---
+
+# 🚪 GATEKEEPER INTERFACE (CORE CHANGE ⭐)
+
+---
+
+## 📊 Main Concept: Tabular Verification System
+
+👉 Instead of scanning QR, gatekeeper sees **live table of approved passes**
+
+---
+
+## 🖥️ Gatekeeper Dashboard (Desktop Priority)
+
+### Table View:
+
+| Name        | Enrollment | Branch | Semester | Time    | Status      |
+| ----------- | ---------- | ------ | -------- | ------- | ----------- |
+| Alish Patel | 22IT101    | IT     | 6        | 2:00 PM | 🟢 Approved |
+| Rahul Shah  | 22IT102    | IT     | 6        | 2:15 PM | 🔴 Rejected |
+
+---
+
+---
+
+## 🎯 Table Features
+
+### 🔍 Search & Filter
+
+* Search by:
+
+  * Name
+  * Enrollment
+* Filters:
+
+  * Branch
+  * Semester
+  * Status
+
+---
+
+### 🔄 Real-Time Updates
+
+* Auto-refresh every few seconds
+* New approvals appear instantly
+
+---
+
+### 🎨 Status Indicators
+
+* 🟢 Approved → Allow exit
+* 🔴 Rejected → Deny
+* 🟡 Pending → Hold
+
+---
+
+---
+
+## ⚡ Quick Actions (Optional)
+
+* Mark as “Exited”
+* View details popup
+
+---
+
+---
+
+## 📋 Row Click (Expanded View)
+
+On clicking a row:
+
+Show modal:
+
+* Full student details
+* Reason
+* Approved by (Mentor/HOD)
+* Valid time window
+
+---
+
+---
+
+## 🧠 UX Advantages of Tabular System
+
+* Faster than QR scanning
+* Can verify multiple students at once
+* Better for peak exit times
+* Less dependency on student device
+
+---
+
+---
+
+# 🎨 UI DESIGN SYSTEM
+
+---
+
+## 🎨 Colors
+
+* Primary: Blue / Indigo
+* Success: Green
+* Warning: Yellow
+* Error: Red
+* Background: Light Grey
+
+---
+
+## 🔤 Typography
+
+* Font: Inter / Poppins
+* Clean, readable text
+* Emphasis on table readability
+
+---
+
+---
+
+## 🧩 Components
+
+* Buttons
+* Cards
+* Tables (core component)
+* Status badges
+* Modals
+* Dropdown filters
+
+---
+
+---
+
+# ⚡ MICRO-INTERACTIONS
+
+* Row highlight on hover
+* Smooth table updates
+* Status color transitions
+* Button feedback animations
+
+---
+
+---
+
+# 📱 RESPONSIVENESS
+
+* Students → Mobile-first
+* Gatekeeper → Desktop/tablet optimized
+
+---
+
+---
+
+# 🔐 FRONTEND SECURITY
+
+* JWT-based authentication
+* Role-based UI rendering
+* Protected routes
+
+---
+
+---
+
+# ⚙️ TECH STACK (Frontend)
+
+* React.js / Next.js
+* Tailwind CSS
+* Axios
+* React Table / Data Grid
+* React Router
+
+---
+
+---
+
+# 🔌 API INTEGRATION
+
+* POST /signup
+* POST /login
+* GET /gatepass/all (for gatekeeper table)
+* POST /gatepass/request
+* PUT /gatepass/action
+
+---
+
+---
+
+# 🧪 TESTING REQUIREMENTS
+
+* Table filtering & search
+* Role-based UI
+* Form validation
+* Real-time updates
+
+---
+
+---
+
+# 🚀 PERFORMANCE REQUIREMENTS
+
+* Table loads fast (<2 sec)
+* Efficient rendering for large data
+* Minimal lag in updates
+
+---
+
+---
+
+# 📌 FINAL NOTES
+
+This system shifts from:
+❌ Individual verification (QR)
+to
+✅ **Bulk verification (table-based system)**
+
+---
+
+## 💡 Key Highlight
+
+👉 Gatekeeper can:
+
+* View all students at once
+* Verify instantly
+* Handle crowd efficiently
+
+---
+
+## 🎯 Goal
+
+Build a frontend that feels:
+
+* Fast
+* Practical
+* Real-world usable
+
+---
+
+**End of Document**

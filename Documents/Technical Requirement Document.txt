@@ -1,0 +1,444 @@
+# 🧪 Technical Requirement Document (TRD)
+
+## College Management System – Smart Gate Pass (Tabular Verification)
+
+---
+
+## 📌 Objective
+
+Define the **technical specifications, system components, and implementation details** required to build a scalable backend + frontend system for:
+
+* Dataset-based authentication
+* Gate pass workflow (request → approval → verification)
+* Real-time tabular verification for gatekeeper
+
+---
+
+## 🧠 System Overview
+
+The system follows a **3-tier architecture**:
+
+```id="trd-arch"
+Frontend (Client)
+        ↓
+Backend (API Services)
+        ↓
+Database (Persistent Storage)
+```
+
+---
+
+## ⚙️ Technology Stack
+
+---
+
+### 🎨 Frontend
+
+* React.js / Next.js
+* Tailwind CSS
+* Axios (API calls)
+* React Router
+
+---
+
+### ⚙️ Backend
+
+* Python (FastAPI) OR Node.js (Express.js)
+* JWT Authentication
+* RESTful API design
+
+---
+
+### 🗂️ Database
+
+* PostgreSQL (recommended)
+* OR MongoDB
+
+---
+
+### 🔧 Tools
+
+* Postman (API testing)
+* Git & GitHub (version control)
+* Docker (optional)
+
+---
+
+## 🧩 System Components
+
+---
+
+### 1. 🔐 Authentication Component
+
+#### Functions:
+
+* Signup (dataset validation)
+* Login (JWT generation)
+
+#### Technical Details:
+
+* Password hashing using bcrypt
+* JWT expiration handling
+
+---
+
+### 2. 📘 Dataset Validation Component
+
+#### Input:
+
+* Enrollment number
+* Email
+
+#### Logic:
+
+* Query `student_master` table
+* Match credentials
+
+#### Output:
+
+* Valid / Invalid response
+
+---
+
+---
+
+### 3. 📝 Gate Pass Component
+
+#### Functions:
+
+* Create request
+* Fetch requests
+* Update status
+
+#### Business Rules:
+
+* One active request per student (optional)
+* Status must follow defined flow
+
+---
+
+---
+
+### 4. ✅ Approval Component
+
+#### Roles:
+
+* Mentor
+* HOD
+
+#### Logic:
+
+* Assign approver dynamically
+* Update status based on action
+
+---
+
+---
+
+### 5. 📊 Gatekeeper Component
+
+#### Function:
+
+* Fetch all active approved passes
+
+#### Filtering Conditions:
+
+```id="filter-logic"
+status = "approved"
+valid_until > current_time
+```
+
+---
+
+---
+
+### 6. 💬 Justification Component
+
+#### Functions:
+
+* Store messages
+* Link to gate pass
+
+---
+
+---
+
+## 🗂️ Database Schema (Technical)
+
+---
+
+### 📘 student_master
+
+```sql id="sql1"
+enrollment_no VARCHAR PRIMARY KEY,
+name VARCHAR,
+email VARCHAR,
+department_id VARCHAR,
+mentor_id VARCHAR
+```
+
+---
+
+### 👤 users
+
+```sql id="sql2"
+id UUID PRIMARY KEY,
+enrollment_no VARCHAR REFERENCES student_master(enrollment_no),
+password TEXT,
+role VARCHAR,
+created_at TIMESTAMP
+```
+
+---
+
+---
+
+### 📄 gate_pass
+
+```sql id="sql3"
+id UUID PRIMARY KEY,
+student_id UUID,
+department_id VARCHAR,
+reason TEXT,
+status VARCHAR,
+approver_id UUID,
+created_at TIMESTAMP,
+valid_until TIMESTAMP,
+exit_marked BOOLEAN DEFAULT FALSE
+```
+
+---
+
+---
+
+### 💬 justifications
+
+```sql id="sql4"
+id SERIAL PRIMARY KEY,
+gatepass_id UUID,
+message TEXT,
+sender_role VARCHAR,
+created_at TIMESTAMP
+```
+
+---
+
+---
+
+## 🔄 API Specifications
+
+---
+
+### 🔐 Auth APIs
+
+#### POST /auth/signup
+
+* Input: enrollment_no, email, password
+* Output: success / error
+
+---
+
+#### POST /auth/login
+
+* Input: email, password
+* Output: JWT token
+
+---
+
+---
+
+### 📄 Gate Pass APIs
+
+#### POST /gatepass/request
+
+* Create new request
+
+---
+
+#### GET /gatepass/my
+
+* Fetch student requests
+
+---
+
+#### GET /gatepass/all
+
+* Fetch all (role-based)
+
+---
+
+#### PUT /gatepass/approve
+
+* Approve request
+
+---
+
+#### PUT /gatepass/reject
+
+* Reject request
+
+---
+
+#### PUT /gatepass/justify
+
+* Add justification
+
+---
+
+---
+
+### 📊 Gatekeeper API
+
+#### GET /gatepass/active
+
+**Response:**
+
+```json id="json1"
+[
+  {
+    "name": "Alish Patel",
+    "enrollment": "22IT101",
+    "branch": "IT",
+    "semester": 6,
+    "status": "approved"
+  }
+]
+```
+
+---
+
+---
+
+## 🔐 Security Requirements
+
+* Password hashing (bcrypt)
+* JWT authentication
+* Role-based access control (RBAC)
+* Input validation
+* SQL injection prevention
+
+---
+
+---
+
+## ⚡ Performance Requirements
+
+* API latency < 2 seconds
+* Efficient DB queries with indexing:
+
+  * enrollment_no
+  * status
+  * department_id
+
+---
+
+---
+
+## 🔄 Real-Time Update Strategy
+
+### Option 1: Polling
+
+* Frontend requests every 5–10 seconds
+
+### Option 2: WebSockets (Advanced)
+
+* Push updates instantly
+
+---
+
+---
+
+## 🧪 Testing Requirements
+
+* Unit tests (services)
+* API tests (Postman)
+* Integration tests
+* Edge case testing
+
+---
+
+---
+
+## 📦 Deployment Requirements
+
+* Backend: Render / Railway
+* Database: Supabase / Neon
+* Environment variables for secrets
+
+---
+
+---
+
+## 📊 Logging & Monitoring
+
+* API request logs
+* Error logs
+* Activity logs (approval actions)
+
+---
+
+---
+
+## ⚠️ Error Handling
+
+Standard response format:
+
+```json id="json2"
+{
+  "status": "error",
+  "message": "Invalid enrollment number"
+}
+```
+
+---
+
+---
+
+## 📈 Scalability Considerations
+
+* Modular services
+* Pagination for large data
+* Load balancing (future)
+* Caching (optional)
+
+---
+
+---
+
+## 🧭 Development Workflow
+
+1. Setup project structure
+2. Configure database
+3. Build auth module
+4. Implement gate pass logic
+5. Add approval workflow
+6. Build gatekeeper API
+7. Testing
+8. Deployment
+
+---
+
+---
+
+## 💡 Key Technical Highlights
+
+* Dataset-driven authentication
+* Role-based architecture
+* Efficient tabular data retrieval
+* Scalable and modular design
+
+---
+
+## 📌 Conclusion
+
+This TRD defines the **technical backbone** of the system, ensuring:
+
+* Secure access
+* Efficient workflows
+* Real-time verification
+
+👉 Built with industry-standard practices for a production-like system
+
+---
+
+**End of Document**
